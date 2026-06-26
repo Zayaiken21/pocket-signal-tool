@@ -1,0 +1,383 @@
+/*
+styles/theme.css
+
+Central design tokens + component styles for the Pocket Option Signal Tool.
+
+Theme: "Royal Sky" v3 - same saturated royal-to-baby-blue gradient as v2,
+but fixes a real CSS bug from the prior version: a wildcard rule
+(`section[data-testid="stSidebar"] *`) combined with `!important` was
+overriding EVERY element inside the sidebar, including more specific
+rules meant to give secondary text its own muted color - two
+`!important` rules were fighting each other for the same elements. This
+version replaces the wildcard with targeted selectors only, and adds an
+explicit color to every heading/text rule globally (the previous version
+left `h1, h2, h3` with no color declaration at all, so headings fell back
+to Streamlit's own dark default text color and were invisible against
+the gradient/sidebar in many places).
+
+This is the ONLY place color/gradient/spacing tokens should be defined.
+ui/app.py, ui/chart.py, and ui/timer_widget.py all read from here (chart.py
+keeps a small Python mirror of the hex values since Plotly can't read CSS
+variables directly - keep those two in sync if you change a token here).
+*/
+
+:root {
+    /* --- Gradient backdrop: saturated royal blue down to baby blue --- */
+    --royal-deep: #0A2472;
+    --royal-mid: #1E5FD9;
+    --baby-blue: #5FA8F5;
+    --sky-pale: #BFE0FB;
+
+    /* --- Surfaces: SOLID, not translucent - this is what makes panels readable --- */
+    --panel-bg: #FFFFFF;
+    --panel-border: #DCE7F7;
+    --panel-header-bg: #F0F6FE;
+
+    /* --- Text: dark navy, not muted gray, for real contrast on white --- */
+    --text-primary: #0A1633;
+    --text-secondary: #2B3A5C;
+    --text-muted: #5C7090;
+    --text-on-royal: #FFFFFF;
+    --text-on-royal-muted: #D6E6FA;
+
+    /* --- Accent / interactive - matches the brand gradient, saturated --- */
+    --accent: #1E5FD9;
+    --accent-strong: #0A2472;
+    --accent-soft: #E4EEFC;
+
+    /* --- Trading convention colors - fully saturated, legible at a glance --- */
+    --bull: #16A34A;
+    --bull-soft: #E7F8ED;
+    --bear: #DC2626;
+    --bear-soft: #FDEAEA;
+
+    /* --- Type --- */
+    --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    /* --- Radii / shadow --- */
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --shadow-panel: 0 8px 28px rgba(10, 36, 114, 0.18);
+    --shadow-panel-soft: 0 4px 14px rgba(10, 36, 114, 0.10);
+}
+
+/* ------------------------------------------------------------------ */
+/* Page backdrop - confident, saturated gradient, fixed to the viewport */
+/* ------------------------------------------------------------------ */
+
+.stApp {
+    background: linear-gradient(165deg,
+        var(--royal-deep) 0%,
+        var(--royal-mid) 45%,
+        var(--baby-blue) 80%,
+        var(--sky-pale) 100%);
+    background-attachment: fixed;
+}
+
+/* Streamlit's main content area sometimes paints its own background on
+   top of .stApp's gradient depending on version - explicitly transparent
+   here so the gradient always shows through everywhere it should. */
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"] {
+    background: transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sidebar - solid royal panel, targeted text rules only (NO wildcard    */
+/* + !important combo - that was the bug in v2 that made rules fight     */
+/* each other for the same elements).                                    */
+/* ------------------------------------------------------------------ */
+
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, var(--royal-deep) 0%, #123080 100%);
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Base text color for the sidebar's standard text elements - targeted at
+   the actual text-bearing tags, not a "*" wildcard, so more specific
+   rules below (captions, labels) aren't fighting this one for the same
+   elements. */
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] div,
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3,
+section[data-testid="stSidebar"] h4,
+section[data-testid="stSidebar"] strong,
+section[data-testid="stSidebar"] em {
+    color: var(--text-on-royal);
+}
+
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p,
+section[data-testid="stSidebar"] small {
+    color: var(--text-on-royal-muted);
+}
+
+/* Sidebar selectbox surface - solid enough to read as a real control. */
+section[data-testid="stSidebar"] div[data-baseweb="select"] > div {
+    background-color: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+section[data-testid="stSidebar"] div[data-baseweb="select"] * {
+    color: var(--text-on-royal);
+}
+
+section[data-testid="stSidebar"] button {
+    background-color: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: var(--text-on-royal);
+    font-weight: 600;
+}
+
+section[data-testid="stSidebar"] button p {
+    color: var(--text-on-royal);
+}
+
+section[data-testid="stSidebar"] button:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
+section[data-testid="stSidebar"] button:disabled {
+    background-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+section[data-testid="stSidebar"] button:disabled p {
+    color: var(--text-on-royal-muted);
+}
+
+section[data-testid="stSidebar"] hr {
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* ------------------------------------------------------------------ */
+/* Typography - global defaults. Every heading gets an explicit color    */
+/* here; per-context overrides (sidebar above, panels below) layer on    */
+/* top of this baseline rather than leaving anything unstyled.           */
+/* ------------------------------------------------------------------ */
+
+h1, h2, h3, h4 {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    color: var(--text-on-royal);
+}
+
+p {
+    color: var(--text-on-royal-muted);
+}
+
+.block-container {
+    padding-top: 1.5rem;
+}
+
+div[data-testid="stMetricValue"] {
+    font-family: var(--font-mono);
+}
+
+/* ------------------------------------------------------------------ */
+/* Content panels - solid white, applied to st.container(border=True)    */
+/* blocks. Every bordered container in this app IS one of our content    */
+/* panels, so a blanket rule on the test id is correct here. Headings    */
+/* and text INSIDE a panel need their OWN color rules that override the  */
+/* global h1-h4/p defaults above, since those defaults assume a dark     */
+/* background (gradient/sidebar) and panels are light.                   */
+/* ------------------------------------------------------------------ */
+
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-panel);
+}
+
+div[data-testid="stVerticalBlockBorderWrapper"] h1,
+div[data-testid="stVerticalBlockBorderWrapper"] h2,
+div[data-testid="stVerticalBlockBorderWrapper"] h3,
+div[data-testid="stVerticalBlockBorderWrapper"] h4 {
+    color: var(--text-primary);
+}
+
+div[data-testid="stVerticalBlockBorderWrapper"] p,
+div[data-testid="stVerticalBlockBorderWrapper"] span,
+div[data-testid="stVerticalBlockBorderWrapper"] label {
+    color: var(--text-secondary);
+}
+
+/* ------------------------------------------------------------------ */
+/* Timer ring widget                                                    */
+/* ------------------------------------------------------------------ */
+
+.timer-wrap {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: var(--panel-header-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-md);
+    padding: 16px 22px;
+    box-shadow: var(--shadow-panel-soft);
+}
+
+.timer-ring-container {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    flex-shrink: 0;
+}
+
+.timer-ring-container svg {
+    transform: rotate(-90deg);
+}
+
+.timer-track {
+    stroke: var(--accent-soft);
+}
+
+.timer-progress {
+    stroke: var(--accent);
+    transition: stroke-dashoffset 0.9s linear, stroke 0.3s ease;
+}
+
+.timer-progress.closing-soon {
+    stroke: var(--bear);
+}
+
+.timer-number {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.pulse {
+    animation: pulse-anim 1s ease-in-out infinite;
+}
+
+@keyframes pulse-anim {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+}
+
+.timer-label {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Status banner (waiting / signal confirmed)                          */
+/* ------------------------------------------------------------------ */
+
+.status-banner {
+    font-family: var(--font-sans);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    margin-top: 12px;
+    border: 1.5px solid;
+}
+
+.status-banner.waiting {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.status-banner.signal-call {
+    background: var(--bull-soft);
+    border-color: var(--bull);
+    color: var(--text-primary);
+}
+
+.status-banner.signal-put {
+    background: var(--bear-soft);
+    border-color: var(--bear);
+    color: var(--text-primary);
+}
+
+/* ------------------------------------------------------------------ */
+/* Signal feed rows                                                     */
+/* ------------------------------------------------------------------ */
+
+.signal-row {
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+    font-weight: 500;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--panel-border);
+}
+
+.signal-row .timestamp {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+/* Result badges - real CSS gradients (unlike Telegram messages, which
+   can't render gradients - this is the actual "nice gradient sticker"
+   look, available here in the browser UI). */
+.result-badge {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: #FFFFFF;
+}
+
+.result-badge.result-win {
+    background: linear-gradient(135deg, #22C55E 0%, #15803D 100%);
+    box-shadow: 0 2px 6px rgba(21, 128, 61, 0.35);
+}
+
+.result-badge.result-loss {
+    background: linear-gradient(135deg, #F87171 0%, #B91C1C 100%);
+    box-shadow: 0 2px 6px rgba(185, 28, 28, 0.35);
+}
+
+.result-badge.result-pending {
+    background: linear-gradient(135deg, #94A3B8 0%, #64748B 100%);
+}
+
+/* ------------------------------------------------------------------ */
+/* Sidebar header treatment                                             */
+/* ------------------------------------------------------------------ */
+
+.sidebar-brand {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-on-royal);
+    letter-spacing: -0.01em;
+}
+
+.sidebar-section-label {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-on-royal-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+    margin-bottom: 6px;
+}
